@@ -82,17 +82,43 @@ p { margin-top: 0; }
 .fireworks-button:active { transform: translateY(1px) scale(0.97); }
 .fireworks-button:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
 .fireworks-layer { position: fixed; z-index: 9999; width: 0; height: 0; pointer-events: none; overflow: visible; }
-.fireworks-ring { position: absolute; left: calc(var(--ring-size) / -2); top: calc(var(--ring-size) / -2); width: var(--ring-size); height: var(--ring-size); border: 2px solid rgba(103, 232, 249, 0.75); border-radius: 50%; box-shadow: 0 0 24px rgba(103, 232, 249, 0.45), inset 0 0 24px rgba(244, 114, 182, 0.25); opacity: 0; animation: firework-ring 850ms ease-out both; }
-.firework-particle { position: absolute; left: 0; top: 0; width: var(--size); height: var(--size); margin-left: calc(var(--size) / -2); margin-top: calc(var(--size) / -2); border-radius: 50%; background: var(--color); box-shadow: 0 0 10px var(--color), 0 0 22px var(--color); opacity: 0; animation: firework-particle var(--duration) cubic-bezier(0.15, 0.75, 0.25, 1) var(--delay) both; }
+.fireworks-ring { position: absolute; left: calc(var(--ring-size) / -2); top: calc(var(--ring-size) / -2); width: var(--ring-size); height: var(--ring-size); border: 2px solid var(--ring-color, rgba(103, 232, 249, 0.75)); border-radius: 50%; box-shadow: 0 0 24px var(--ring-color, rgba(103, 232, 249, 0.45)), inset 0 0 24px rgba(255, 255, 255, 0.12); opacity: 0; animation: firework-ring var(--duration, 850ms) ease-out var(--delay, 0ms) both; }
+.firework-particle { position: absolute; left: 0; top: 0; width: var(--size); height: var(--size); margin-left: calc(var(--size) / -2); margin-top: calc(var(--size) / -2); border-radius: 50%; background: var(--color); box-shadow: 0 0 10px var(--color), 0 0 22px var(--color); opacity: 0; animation: firework-particle var(--duration) cubic-bezier(0.15, 0.75, 0.25, 1) var(--delay) both; will-change: transform, opacity; }
+.firework-particle.shape-star { clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); border-radius: 0; box-shadow: none; filter: drop-shadow(0 0 6px var(--color)); }
+.firework-particle.shape-confetti { width: calc(var(--size) * 0.55); height: calc(var(--size) * 1.25); margin-left: calc(var(--size) * -0.275); margin-top: calc(var(--size) * -0.625); border-radius: 2px; box-shadow: 0 0 6px var(--color); }
+.firework-particle.shape-streak { width: calc(var(--size) * 2.4); height: calc(var(--size) * 0.22); margin-left: calc(var(--size) * -1.2); margin-top: calc(var(--size) * -0.11); border-radius: 999px; background: linear-gradient(90deg, transparent, var(--color) 30%, #fff 50%, var(--color) 70%, transparent); box-shadow: 0 0 8px var(--color); animation-timing-function: cubic-bezier(0.12, 0.7, 0.25, 1); }
+.firework-particle.shape-petal { width: calc(var(--size) * 0.72); height: calc(var(--size) * 0.42); margin-left: calc(var(--size) * -0.36); margin-top: calc(var(--size) * -0.21); border-radius: 70% 0 70% 0; background: linear-gradient(135deg, #fff 0%, var(--color) 70%); box-shadow: 0 0 6px var(--color); }
+.firework-particle.shape-bubble { width: var(--size); height: var(--size); border: 1.5px solid var(--color); background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.06) 35%, transparent 55%); box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.16), 0 0 9px var(--color); animation-name: firework-bubble; animation-timing-function: ease-out; }
+.firework-particle.shape-pixel { border-radius: 2px; box-shadow: 0 0 6px var(--color); animation-timing-function: cubic-bezier(0.2, 0.75, 0.3, 1); }
+.fireworks-swirl { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible; transform-origin: 0 0; animation: firework-swirl var(--duration, 1250ms) cubic-bezier(0.2, 0.65, 0.25, 1) both; }
+.fireworks-svg { position: absolute; overflow: visible; pointer-events: none; }
+.firework-bolt { fill: none; stroke: var(--color); stroke-width: var(--width, 2px); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; filter: drop-shadow(0 0 4px var(--color)) drop-shadow(0 0 9px var(--color)); animation: firework-bolt var(--duration, 650ms) ease-out var(--delay, 0ms) both; }
 @keyframes firework-particle {
-  0% { transform: translate(0, 0) scale(0.35); opacity: 0; }
+  0% { transform: translate(0, 0) rotate(0deg) scale(0.35); opacity: 0; }
   9% { opacity: 1; }
   68% { opacity: 1; }
-  100% { transform: translate(var(--dx), var(--dy)) scale(0.12); opacity: 0; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot, 0deg)) scale(0.12); opacity: 0; }
+}
+@keyframes firework-bubble {
+  0% { transform: translate(0, 0) scale(0.25); opacity: 0; }
+  12% { opacity: 0.9; }
+  80% { opacity: 0.65; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.15); opacity: 0; }
 }
 @keyframes firework-ring {
   0% { transform: scale(0.04); opacity: 0.9; }
   100% { transform: scale(1); opacity: 0; }
+}
+@keyframes firework-swirl {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(var(--turn, 260deg)); }
+}
+@keyframes firework-bolt {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  8% { opacity: 1; }
+  22% { stroke-dashoffset: 0; opacity: 1; }
+  68% { stroke-dashoffset: 0; opacity: 0.85; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
 }
 .grafana-link { color: #67e8f9; font-size: 12px; font-weight: 700; text-decoration: none; border: 1px solid #226b7c; border-radius: 999px; padding: 6px 10px; }
 .grafana-link:hover { color: #e8eef8; border-color: #67e8f9; }
