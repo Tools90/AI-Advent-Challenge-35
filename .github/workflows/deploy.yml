@@ -1,0 +1,53 @@
+﻿name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          port: ${{ secrets.VPS_PORT }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: DEEPSEEK_API_KEY,TELEGRAM_BOT_TOKEN,TELEGRAM_CHAT_ID,GRAFANA_ADMIN_PASSWORD
+          script: |
+            set -e
+            for dir in /opt/ai-trainer /opt/ai-trainer-33 /opt/ai-trainer-34; do
+              if [ -d "$dir" ]; then
+                (cd "$dir" && docker compose -f infra/compose.yaml down) || true
+              fi
+            done
+            if [ ! -d /opt/ai-trainer-35/.git ]; then
+              git clone https://github.com/Tools90/AI-Advent-Challenge-35.git /opt/ai-trainer-35
+            fi
+            cd /opt/ai-trainer-35
+            git fetch origin main
+            git reset --hard origin/main
+            umask 077
+            cat > .env <<EOF
+            DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+            DEEPSEEK_MODEL_COMPLEX=${DEEPSEEK_MODEL_COMPLEX:-deepseek-v4-pro}
+            DEEPSEEK_MODEL_SIMPLE=${DEEPSEEK_MODEL_SIMPLE:-deepseek-flash}
+            DEEPSEEK_MODEL_FALLBACK=${DEEPSEEK_MODEL_FALLBACK:-deepseek-flash}
+            DEEPSEEK_BASE_URL=${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+            TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+            TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+            GRAFANA_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+            GRAFANA_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
+            EOF
+            docker compose -f infra/compose.yaml up -d --build --remove-orphans
+            docker compose -f infra/compose.yaml ps

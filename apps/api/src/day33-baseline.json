@@ -1,0 +1,118 @@
+{
+  "source": "Day 33 (deepseek-chat, без кэша и лимитов)",
+  "createdAt": "2026-12-17T15:07:25.517Z",
+  "runs": [
+    {
+      "scenarioId": "repeated-simple",
+      "title": "Повторяющиеся простые запросы",
+      "requests": 10,
+      "concurrency": 1,
+      "summary": {
+        "totalRequests": 10,
+        "ok": 10,
+        "errors": 0,
+        "errorRate": 0,
+        "p50Ms": 1391,
+        "p95Ms": 2166,
+        "maxMs": 2166,
+        "totalCostUsd": 0.009241,
+        "totalTokens": 32960,
+        "modelCalls": 17,
+        "cacheHits": 0,
+        "routeCounts": {
+          "uncached": 10
+        },
+        "statusCounts": {
+          "200": 10
+        },
+        "models": [
+          "deepseek-chat"
+        ]
+      }
+    },
+    {
+      "scenarioId": "simple-cheap",
+      "title": "Простые сценарии",
+      "requests": 10,
+      "concurrency": 2,
+      "summary": {
+        "totalRequests": 10,
+        "ok": 10,
+        "errors": 0,
+        "errorRate": 0,
+        "p50Ms": 1538,
+        "p95Ms": 2159,
+        "maxMs": 2159,
+        "totalCostUsd": 0.010799,
+        "totalTokens": 36743,
+        "modelCalls": 17,
+        "cacheHits": 0,
+        "routeCounts": {
+          "uncached": 10
+        },
+        "statusCounts": {
+          "200": 10
+        },
+        "models": [
+          "deepseek-chat"
+        ]
+      }
+    },
+    {
+      "scenarioId": "complex-premium",
+      "title": "Сложные сценарии",
+      "requests": 5,
+      "concurrency": 2,
+      "summary": {
+        "totalRequests": 5,
+        "ok": 5,
+        "errors": 0,
+        "errorRate": 0,
+        "p50Ms": 4556,
+        "p95Ms": 7533,
+        "maxMs": 7533,
+        "totalCostUsd": 0.014805,
+        "totalTokens": 43489,
+        "modelCalls": 15,
+        "cacheHits": 0,
+        "routeCounts": {
+          "uncached": 5
+        },
+        "statusCounts": {
+          "200": 5
+        },
+        "models": [
+          "deepseek-chat"
+        ]
+      }
+    },
+    {
+      "scenarioId": "mixed-load",
+      "title": "Смешанная параллельная нагрузка",
+      "requests": 18,
+      "concurrency": 3,
+      "summary": {
+        "totalRequests": 18,
+        "ok": 18,
+        "errors": 0,
+        "errorRate": 0,
+        "p50Ms": 1992,
+        "p95Ms": 6242,
+        "maxMs": 6242,
+        "totalCostUsd": 0.029038,
+        "totalTokens": 94175,
+        "modelCalls": 40,
+        "cacheHits": 0,
+        "routeCounts": {
+          "uncached": 18
+        },
+        "statusCounts": {
+          "200": 18
+        },
+        "models": [
+          "deepseek-chat"
+        ]
+      }
+    }
+  ]
+}
