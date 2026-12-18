@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+﻿import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 const COLORS = ["#22d3ee", "#f472b6", "#facc15", "#34d399", "#fb923c", "#a78bfa", "#60a5fa", "#f87171"];
 const STAR_COLORS = ["#fde68a", "#facc15", "#fef3c7", "#67e8f9", "#fbcfe8"];
@@ -7,7 +7,7 @@ const PETAL_COLORS = ["#f9a8d4", "#f472b6", "#fbcfe8", "#fecdd3", "#fff1f2"];
 const BUBBLE_COLORS = ["rgba(103,232,249,0.8)", "rgba(196,181,253,0.8)", "rgba(244,114,182,0.75)", "rgba(134,239,172,0.75)"];
 const LIGHTNING_COLORS = ["#67e8f9", "#fde68a", "#c4b5fd", "#f0abfc", "#ffffff"];
 
-const EFFECTS = [
+export const EFFECTS = [
   "fireworks",
   "confetti",
   "stars",
@@ -22,7 +22,7 @@ const EFFECTS = [
   "flower",
 ] as const;
 
-type Effect = (typeof EFFECTS)[number];
+export type Effect = (typeof EFFECTS)[number];
 type Shape = "dot" | "star" | "confetti" | "streak" | "petal" | "bubble" | "pixel";
 
 type Particle = {
@@ -54,7 +54,7 @@ type Bolt = {
   width: number;
 };
 
-type Burst = {
+export type Burst = {
   id: number;
   x: number;
   y: number;
@@ -141,7 +141,7 @@ function zigzagPath(angle: number, length: number): string {
   return points.map(([x, y], index) => `${index === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
 }
 
-function makeBurst(effect: Effect, x: number, y: number, radius: number): Omit<Burst, "id"> {
+export function makeBurst(effect: Effect, x: number, y: number, radius: number): Omit<Burst, "id"> {
   let particles: Particle[] = [];
   let rings: Ring[] = [];
   let bolts: Bolt[] = [];
@@ -296,6 +296,72 @@ function renderParticle(particle: Particle) {
   return <span key={particle.id} className={`firework-particle shape-${particle.shape}`} style={particleStyle(particle)} />;
 }
 
+export function FireworksLayer({ burst }: { burst: Burst }) {
+  const particles =
+    burst.spin !== 0 ? (
+      <span
+        className="fireworks-swirl"
+        style={{ "--turn": `${burst.spin}deg`, "--duration": `${burst.spinDuration}ms` } as CSSProperties}
+      >
+        {burst.particles.map(renderParticle)}
+      </span>
+    ) : (
+      burst.particles.map(renderParticle)
+    );
+
+  return (
+    <div
+      key={burst.id}
+      className="fireworks-layer"
+      data-effect={burst.effect}
+      style={{ left: burst.x, top: burst.y }}
+      aria-hidden="true"
+    >
+      {burst.rings.map((ring) => (
+        <span
+          key={ring.id}
+          className="fireworks-ring"
+          style={
+            {
+              "--ring-size": `${ring.size}px`,
+              "--ring-color": ring.color,
+              "--delay": `${ring.delay}ms`,
+              "--duration": `${ring.duration}ms`,
+            } as CSSProperties
+          }
+        />
+      ))}
+      {burst.bolts.length > 0 ? (
+        <svg
+          className="fireworks-svg"
+          width={burst.svgSize}
+          height={burst.svgSize}
+          viewBox={`${-burst.svgSize / 2} ${-burst.svgSize / 2} ${burst.svgSize} ${burst.svgSize}`}
+          style={{ left: -burst.svgSize / 2, top: -burst.svgSize / 2 }}
+        >
+          {burst.bolts.map((bolt) => (
+            <path
+              key={bolt.id}
+              className="firework-bolt"
+              d={bolt.d}
+              pathLength={1}
+              style={
+                {
+                  "--color": bolt.color,
+                  "--width": `${bolt.width}px`,
+                  "--delay": `${bolt.delay}ms`,
+                  "--duration": `${bolt.duration}ms`,
+                } as CSSProperties
+              }
+            />
+          ))}
+        </svg>
+      ) : null}
+      {particles}
+    </div>
+  );
+}
+
 export function FireworksButton() {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const timerRef = useRef<number | null>(null);
@@ -321,75 +387,13 @@ export function FireworksButton() {
     timerRef.current = window.setTimeout(() => setBurst(null), 2500);
   }
 
-  const particles = burst ? (
-    burst.spin !== 0 ? (
-      <span
-        className="fireworks-swirl"
-        style={{ "--turn": `${burst.spin}deg`, "--duration": `${burst.spinDuration}ms` } as CSSProperties}
-      >
-        {burst.particles.map(renderParticle)}
-      </span>
-    ) : (
-      burst.particles.map(renderParticle)
-    )
-  ) : null;
-
   return (
     <>
       <button ref={buttonRef} type="button" className="fireworks-button" onClick={trigger}>
         Сделать что-то крутое
       </button>
-      {burst ? (
-        <div
-          key={burst.id}
-          className="fireworks-layer"
-          data-effect={burst.effect}
-          style={{ left: burst.x, top: burst.y }}
-          aria-hidden="true"
-        >
-          {burst.rings.map((ring) => (
-            <span
-              key={ring.id}
-              className="fireworks-ring"
-              style={
-                {
-                  "--ring-size": `${ring.size}px`,
-                  "--ring-color": ring.color,
-                  "--delay": `${ring.delay}ms`,
-                  "--duration": `${ring.duration}ms`,
-                } as CSSProperties
-              }
-            />
-          ))}
-          {burst.bolts.length > 0 ? (
-            <svg
-              className="fireworks-svg"
-              width={burst.svgSize}
-              height={burst.svgSize}
-              viewBox={`${-burst.svgSize / 2} ${-burst.svgSize / 2} ${burst.svgSize} ${burst.svgSize}`}
-              style={{ left: -burst.svgSize / 2, top: -burst.svgSize / 2 }}
-            >
-              {burst.bolts.map((bolt) => (
-                <path
-                  key={bolt.id}
-                  className="firework-bolt"
-                  d={bolt.d}
-                  pathLength={1}
-                  style={
-                    {
-                      "--color": bolt.color,
-                      "--width": `${bolt.width}px`,
-                      "--delay": `${bolt.delay}ms`,
-                      "--duration": `${bolt.duration}ms`,
-                    } as CSSProperties
-                  }
-                />
-              ))}
-            </svg>
-          ) : null}
-          {particles}
-        </div>
-      ) : null}
+      {burst ? <FireworksLayer burst={burst} /> : null}
     </>
   );
 }
+

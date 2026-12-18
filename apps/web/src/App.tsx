@@ -2,6 +2,7 @@
 import { createApiClient } from "@aitrainer/api-client";
 import type { AgentResponse, Exercise, HealthResponse, PendingAction, ToolTrace, Workout } from "@aitrainer/contracts";
 import { FireworksButton } from "./FireworksButton";
+import { WorkoutCelebration } from "./WorkoutCelebration";
 
 const api = createApiClient({ baseUrl: import.meta.env.VITE_API_URL ?? "" });
 
@@ -50,11 +51,12 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [celebratingWorkoutId, setCelebratingWorkoutId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const chatRef = useRef<HTMLDivElement>(null);
 
-  async function refresh() {
+  async function refresh(): Promise<Workout[]> {
     const [workoutData, exerciseData, healthData] = await Promise.all([
       api.listWorkouts(),
       api.listExercises(),
@@ -63,6 +65,7 @@ export function App() {
     setWorkouts(workoutData.workouts);
     setExercises(exerciseData.exercises);
     setHealth(healthData);
+    return workoutData.workouts;
   }
 
   useEffect(() => {
@@ -144,6 +147,8 @@ export function App() {
   }
 
   async function confirm(actionId: string, approve: boolean, messageId: string) {
+    const pendingAction = messagesByMode.trainer.flatMap((message) => message.pending ?? []).find((action) => action.id === actionId);
+    const previousIds = new Set(workouts.map((workout) => workout.id));
     setConfirming(actionId);
     setError("");
     try {
@@ -160,7 +165,11 @@ export function App() {
             : item,
         ),
       );
-      await refresh();
+      const updatedWorkouts = await refresh();
+      if (approve && pendingAction?.tool === "create_workout") {
+        const created = updatedWorkouts.find((workout) => !previousIds.has(workout.id));
+        if (created) setCelebratingWorkoutId(created.id);
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Ошибка подтверждения");
     } finally {
@@ -174,6 +183,7 @@ export function App() {
     setError("");
     try {
       await api.deleteWorkout(workout.id);
+      setCelebratingWorkoutId((current) => (current === workout.id ? null : current));
       await refresh();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Ошибка удаления тренировки");
@@ -291,7 +301,11 @@ export function App() {
           ) : (
             <div className="workouts">
               {workouts.map((workout) => (
-                <article className="workout" key={workout.id}>
+                <article
+                  className={`workout ${celebratingWorkoutId === workout.id ? "celebrating" : ""}`}
+                  data-workout-id={workout.id}
+                  key={workout.id}
+                >
                   <div className="workout-head">
                     <h3>{workout.title}</h3>
                     <div className="workout-meta">
@@ -332,6 +346,12 @@ export function App() {
           </details>
         </aside>
       </div>
+      {celebratingWorkoutId ? (
+        <WorkoutCelebration
+          workoutId={celebratingWorkoutId}
+          onDone={() => setCelebratingWorkoutId(null)}
+        />
+      ) : null}
     </main>
   );
 }
