@@ -46,15 +46,5 @@ export function WorkoutCelebration({
 
   if (!burst) return null;
 
-  return (
-    <>
-      <FireworksLayer burst={burst} />
-      <div
-        className="workout-celebration-label"
-        style={{ left: burst.x, top: burst.y - burst.radius * 0.15 }}
-      >
-        Что-то крутое
-      </div>
-    </>
-  );
+  return <FireworksLayer burst={burst} />;
 }
